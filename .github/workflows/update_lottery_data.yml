@@ -46,7 +46,7 @@ jobs:
           TZ: Asia/Shanghai
           PYTHONIOENCODING: utf-8
         run: |
-          python -u request_data_update.py --no-publish
+          python -u request_data_update_ci.py
 
       - name: 提交并推送到 main
         if: always()

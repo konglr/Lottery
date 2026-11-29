@@ -1,49 +1,49 @@
 {
   "version": 1,
-  "last_run_at": "2026-11-29T15:22:29+08:00",
-  "last_success_at": "2026-11-29T15:12:43+08:00",
-  "last_run_ok": false,
-  "last_error": "双色球: 无法获取系统最新期号; 福彩3D: 无法获取系统最新期号; 七乐彩: 无法获取系统最新期号; 快乐8: 无法获取系统最新期号; 超级大乐透: 无法获取系统最新期号; 排列三: 无法获取系统最新期号; 排列五: 无法获取系统最新期号; 七星彩: 无法获取系统最新期号",
+  "last_run_at": "2026-11-29T16:04:45+08:00",
+  "last_success_at": "2026-11-29T16:04:45+08:00",
+  "last_run_ok": true,
+  "last_error": null,
   "lotteries": {
     "双色球": {
-      "issue": "2026136",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 2026136,
+      "updated": true,
+      "error": null
     },
     "福彩3D": {
-      "issue": "2026318",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 2026318,
+      "updated": true,
+      "error": null
     },
     "七乐彩": {
-      "issue": "2026137",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 2026137,
+      "updated": true,
+      "error": null
     },
     "快乐8": {
-      "issue": "2026318",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 2026318,
+      "updated": true,
+      "error": null
     },
     "超级大乐透": {
-      "issue": "26136",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 26136,
+      "updated": true,
+      "error": null
     },
     "排列三": {
-      "issue": "26318",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 2026318,
+      "updated": true,
+      "error": null
     },
     "排列五": {
-      "issue": "26318",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 2026318,
+      "updated": true,
+      "error": null
     },
     "七星彩": {
-      "issue": "26136",
-      "updated": false,
-      "error": "无法获取系统最新期号"
+      "issue": 26136,
+      "updated": true,
+      "error": null
     }
   }
 }

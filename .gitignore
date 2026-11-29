@@ -10,6 +10,7 @@ __pycache__/
 my_log_file.log
 logs/
 .lottery_update.lock
+.posit/
 .Renviron.git_corrupted/
 .git_corrupted/
 .Renviron
