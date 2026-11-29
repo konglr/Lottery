@@ -3,6 +3,14 @@ import sys
 import time
 import pandas as pd
 import logging
+
+# 项目根目录（脚本可能在任意工作目录下被定时任务调用）
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# 必须在导入 request_data_all 之前切换工作目录：
+# 该模块在导入时用 os.getcwd() 定位日志文件，request_process_all_data 用相对路径 'data' 查找 CSV。
+os.chdir(PROJECT_ROOT)
+
 from request_data_all import requests_data, parse_lottery_data, get_latest_issue_from_system, process_ssq_data, normalize_issue
 from request_process_all_data import process_all_files
 from funcs.update_status import (
@@ -12,9 +20,6 @@ from funcs.update_status import (
     write_status,
 )
 from funcs.git_publish import publish_data_changes
-
-# 项目根目录（脚本可能在任意工作目录下被定时任务调用）
-PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # 配置日志
 logging.basicConfig(
@@ -137,9 +142,6 @@ def update_lottery_incremental(lottery_id, lottery_name, data_dir=None):
 
 
 def main():
-    # 确保在项目根目录下运行，保证相对路径（data/ 等）可用
-    os.chdir(PROJECT_ROOT)
-
     data_dir = os.path.join(PROJECT_ROOT, "data")
     os.makedirs(data_dir, exist_ok=True)
 
