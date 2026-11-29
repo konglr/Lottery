@@ -155,7 +155,10 @@ def main():
     p_limit = render_sidebar(conf)
     
     # 3. Data Loading
-    df_full = load_full_data(sel_lottery)
+    # 传入 CSV 的修改时间作为缓存键，数据被定时任务更新后缓存会自动失效
+    data_file = conf.get("data_file")
+    data_mtime = os.path.getmtime(data_file) if data_file and os.path.exists(data_file) else 0.0
+    df_full = load_full_data(sel_lottery, data_mtime)
     if df_full.empty:
         st.error(f"无法加载 {sel_lottery} 的历史数据，请检查 CSV 文件。")
         return

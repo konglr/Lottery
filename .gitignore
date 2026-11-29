@@ -8,6 +8,8 @@ __pycache__/
 .idea/
 *.xlsx
 my_log_file.log
+logs/
+.lottery_update.lock
 .Renviron.git_corrupted/
 .git_corrupted/
 .Renviron

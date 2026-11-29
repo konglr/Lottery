@@ -3,6 +3,7 @@ import pandas as pd
 import os
 import logging
 from config import LOTTERY_CONFIG
+from funcs.update_status import STATUS_FILE, read_status, format_timestamp
 
 @st.cache_data
 def load_raw_csv_bytes(lottery_name: str, mtime: float = 0.0):
@@ -51,8 +52,12 @@ def render_download_button(lottery_name: str, key: str = "btn_download", label: 
     )
 
 @st.cache_data
-def load_full_data(lottery_name):
-    """Loads matching data for the selected lottery type (limited to 100 for performance)."""
+def load_full_data(lottery_name, mtime: float = 0.0):
+    """Loads matching data for the selected lottery type (limited to 100 for performance).
+
+    `mtime` 作为缓存键的一部分：当定时任务更新了 CSV 后，
+    文件修改时间变化会触发缓存失效，页面即可显示最新开奖数据。
+    """
     config = LOTTERY_CONFIG.get(lottery_name)
     if not config: return pd.DataFrame()
     file_path = config["data_file"]
@@ -85,17 +90,62 @@ def render_sidebar(config):
     st.sidebar.divider()
     st.sidebar.subheader("📊 分析期数")
     period = st.sidebar.slider("分析期数", 5, 100, 30, 5, label_visibility="collapsed")
-    
+
     from funcs.ai_helper import get_brand_models
     st.sidebar.divider()
     st.sidebar.subheader("🤖 AI 助手配置")
     brand_models = get_brand_models()
     ai_brand = st.sidebar.selectbox("AI 模型品牌", list(brand_models.keys()), index=0)
     ai_model = st.sidebar.selectbox("具体模型选择", brand_models[ai_brand], index=0)
-    
+
     st.session_state.ai_brand = ai_brand
     st.session_state.ai_model = ai_model
+
+    # 侧边栏最下方：最后数据更新时间
+    render_update_time_footer()
+
     return period
+
+def render_update_time_footer():
+    """在左侧栏最下方显示「最后数据更新时间」。
+
+    状态由 `request_data_update.py` 写入 `data/update_status.json`。
+    显示内容：状态圆点 + 最后更新时间；悬停提示各彩种最新期号。
+    """
+    status = read_status(STATUS_FILE)
+    last_success_at = status.get("last_success_at")
+    last_run_at = status.get("last_run_at")
+    last_run_ok = status.get("last_run_ok")
+
+    # 尚未运行过更新脚本
+    if not last_success_at and not last_run_at:
+        st.sidebar.divider()
+        st.sidebar.caption("🕒 数据更新时间：尚未初始化")
+        return
+
+    # 以「最后一次成功」为准；若最近一次运行失败，用红点提示
+    if last_success_at:
+        shown_at = last_success_at
+        ok = True if last_run_ok is None else bool(last_run_ok)
+    else:
+        shown_at = last_run_at
+        ok = False
+
+    dot = "🟢" if ok else "🔴"
+    label = format_timestamp(shown_at) or "未知"
+
+    # 悬停提示：各彩种最新期号 + 失败原因
+    tip_lines = []
+    for name, info in (status.get("lotteries") or {}).items():
+        issue = info.get("issue")
+        issue_txt = str(issue) if issue else "无"
+        tip_lines.append(f"{name}: {issue_txt}")
+    if status.get("last_error"):
+        tip_lines.append(f"最近错误: {status['last_error']}")
+    help_text = " | ".join(tip_lines) if tip_lines else "暂无详情"
+
+    st.sidebar.divider()
+    st.sidebar.caption(f"{dot} 最后更新 {label}", help=help_text)
 
 def render_metrics(df, config):
     if df.empty: return
