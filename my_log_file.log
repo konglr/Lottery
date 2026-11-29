@@ -4697,3 +4697,126 @@ INFO:root:Data synchronized: 2025024
 2026-11-27 15:41:33,201 - INFO - Processing data/快乐8_lottery_data.csv (Type: 快乐8)...
 2026-11-27 15:41:33,318 - INFO - Dropping outdated/incorrect columns for 快乐8: ['选九中九追加奖金', '选九中九追加注数', '选二中二追加奖金', '选二中二追加注数', '选五中五追加奖金', '选五中五追加注数', '选六中六追加奖金', '选六中六追加注数', '选十中十追加奖金', '选十中十追加注数']
 2026-11-27 15:41:39,242 - INFO - Successfully updated data/快乐8_lottery_data.csv
+2026-11-28 17:44:50,976 - INFO - 日志文件保存在：/Users/clarkkong/Library/Mobile Documents/com~apple~CloudDocs/PycharmProjects/Lottery/my_log_file.log
+2026-11-28 17:44:51,409 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:44:51,409 - WARNING - ⚠️ 无法获取 双色球 的系统最新期号，跳过。
+2026-11-28 17:44:53,784 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:44:53,785 - WARNING - ⚠️ 无法获取 福彩3D 的系统最新期号，跳过。
+2026-11-28 17:44:55,956 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:44:55,958 - WARNING - ⚠️ 无法获取 七乐彩 的系统最新期号，跳过。
+2026-11-28 17:44:58,386 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:44:58,404 - WARNING - ⚠️ 无法获取 快乐8 的系统最新期号，跳过。
+2026-11-28 17:45:00,526 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:45:00,527 - WARNING - ⚠️ 无法获取 超级大乐透 的系统最新期号，跳过。
+2026-11-28 17:45:02,675 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:45:02,681 - WARNING - ⚠️ 无法获取 排列三 的系统最新期号，跳过。
+2026-11-28 17:45:04,788 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:45:04,788 - WARNING - ⚠️ 无法获取 排列五 的系统最新期号，跳过。
+2026-11-28 17:45:06,929 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:45:06,929 - WARNING - ⚠️ 无法获取 七星彩 的系统最新期号，跳过。
+2026-11-28 17:45:09,002 - INFO - Processing data/超级大乐透_lottery_data.csv (Type: 超级大乐透)...
+2026-11-28 17:45:14,016 - INFO - Successfully updated data/超级大乐透_lottery_data.csv
+2026-11-28 17:45:14,016 - INFO - Processing data/七星彩_lottery_data.csv (Type: 七星彩)...
+2026-11-28 17:45:14,029 - INFO - Dropping outdated/incorrect columns for 七星彩: ['一等奖追加奖金', '一等奖追加注数', '三等奖追加奖金', '三等奖追加注数', '二等奖追加奖金', '二等奖追加注数', '五等奖追加奖金', '五等奖追加注数', '六等奖追加奖金', '六等奖追加注数', '四等奖追加奖金', '四等奖追加注数']
+2026-11-28 17:45:15,236 - INFO - Successfully updated data/七星彩_lottery_data.csv
+2026-11-28 17:45:15,237 - INFO - Processing data/排列三_lottery_data.csv (Type: 排列三)...
+2026-11-28 17:45:20,743 - INFO - Successfully updated data/排列三_lottery_data.csv
+2026-11-28 17:45:20,745 - INFO - Processing data/七乐彩_lottery_data.csv (Type: 七乐彩)...
+2026-11-28 17:45:24,523 - INFO - Successfully updated data/七乐彩_lottery_data.csv
+2026-11-28 17:45:24,524 - INFO - Processing data/福彩3D_lottery_data.csv (Type: 福彩3D)...
+2026-11-28 17:45:29,951 - INFO - Successfully updated data/福彩3D_lottery_data.csv
+2026-11-28 17:45:29,952 - INFO - Processing data/双色球_lottery_data.csv (Type: 双色球)...
+2026-11-28 17:45:29,976 - INFO - Dropping outdated/incorrect columns for 双色球: ['一等奖追加奖金', '一等奖追加注数', '二等奖追加奖金', '二等奖追加注数', '六等奖追加奖金', '六等奖追加注数']
+2026-11-28 17:45:33,557 - INFO - Successfully updated data/双色球_lottery_data.csv
+2026-11-28 17:45:33,557 - INFO - Processing data/排列五_lottery_data.csv (Type: 排列五)...
+2026-11-28 17:45:39,010 - INFO - Successfully updated data/排列五_lottery_data.csv
+2026-11-28 17:45:39,011 - INFO - Processing data/快乐8_lottery_data.csv (Type: 快乐8)...
+2026-11-28 17:45:39,123 - INFO - Dropping outdated/incorrect columns for 快乐8: ['选九中九追加奖金', '选九中九追加注数', '选二中二追加奖金', '选二中二追加注数', '选五中五追加奖金', '选五中五追加注数', '选六中六追加奖金', '选六中六追加注数', '选十中十追加奖金', '选十中十追加注数']
+2026-11-28 17:45:44,879 - INFO - Successfully updated data/快乐8_lottery_data.csv
+2026-11-28 17:50:28,067 - INFO - 日志文件保存在：/Users/clarkkong/Library/Mobile Documents/com~apple~CloudDocs/PycharmProjects/Lottery/my_log_file.log
+2026-11-28 17:50:28,291 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:28,291 - WARNING - ⚠️ 无法获取 双色球 的系统最新期号，跳过。
+2026-11-28 17:50:30,418 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:30,418 - WARNING - ⚠️ 无法获取 福彩3D 的系统最新期号，跳过。
+2026-11-28 17:50:32,527 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:32,528 - WARNING - ⚠️ 无法获取 七乐彩 的系统最新期号，跳过。
+2026-11-28 17:50:34,713 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:34,713 - WARNING - ⚠️ 无法获取 快乐8 的系统最新期号，跳过。
+2026-11-28 17:50:36,829 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:36,829 - WARNING - ⚠️ 无法获取 超级大乐透 的系统最新期号，跳过。
+2026-11-28 17:50:38,944 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:38,944 - WARNING - ⚠️ 无法获取 排列三 的系统最新期号，跳过。
+2026-11-28 17:50:41,045 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:41,046 - WARNING - ⚠️ 无法获取 排列五 的系统最新期号，跳过。
+2026-11-28 17:50:43,134 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:50:43,135 - WARNING - ⚠️ 无法获取 七星彩 的系统最新期号，跳过。
+2026-11-28 17:50:45,143 - INFO - Processing data/超级大乐透_lottery_data.csv (Type: 超级大乐透)...
+2026-11-28 17:50:48,197 - INFO - Successfully updated data/超级大乐透_lottery_data.csv
+2026-11-28 17:50:48,198 - INFO - Processing data/七星彩_lottery_data.csv (Type: 七星彩)...
+2026-11-28 17:50:48,203 - INFO - Dropping outdated/incorrect columns for 七星彩: ['一等奖追加奖金', '一等奖追加注数', '三等奖追加奖金', '三等奖追加注数', '二等奖追加奖金', '二等奖追加注数', '五等奖追加奖金', '五等奖追加注数', '六等奖追加奖金', '六等奖追加注数', '四等奖追加奖金', '四等奖追加注数']
+2026-11-28 17:50:49,125 - INFO - Successfully updated data/七星彩_lottery_data.csv
+2026-11-28 17:50:49,125 - INFO - Processing data/排列三_lottery_data.csv (Type: 排列三)...
+2026-11-28 17:50:54,303 - INFO - Successfully updated data/排列三_lottery_data.csv
+2026-11-28 17:50:54,304 - INFO - Processing data/七乐彩_lottery_data.csv (Type: 七乐彩)...
+2026-11-28 17:50:57,819 - INFO - Successfully updated data/七乐彩_lottery_data.csv
+2026-11-28 17:50:57,821 - INFO - Processing data/福彩3D_lottery_data.csv (Type: 福彩3D)...
+2026-11-28 17:51:03,704 - INFO - Successfully updated data/福彩3D_lottery_data.csv
+2026-11-28 17:51:03,705 - INFO - Processing data/双色球_lottery_data.csv (Type: 双色球)...
+2026-11-28 17:51:03,724 - INFO - Dropping outdated/incorrect columns for 双色球: ['一等奖追加奖金', '一等奖追加注数', '二等奖追加奖金', '二等奖追加注数', '六等奖追加奖金', '六等奖追加注数']
+2026-11-28 17:51:07,247 - INFO - Successfully updated data/双色球_lottery_data.csv
+2026-11-28 17:51:07,248 - INFO - Processing data/排列五_lottery_data.csv (Type: 排列五)...
+2026-11-28 17:51:12,780 - INFO - Successfully updated data/排列五_lottery_data.csv
+2026-11-28 17:51:12,780 - INFO - Processing data/快乐8_lottery_data.csv (Type: 快乐8)...
+2026-11-28 17:51:12,829 - INFO - Dropping outdated/incorrect columns for 快乐8: ['选九中九追加奖金', '选九中九追加注数', '选二中二追加奖金', '选二中二追加注数', '选五中五追加奖金', '选五中五追加注数', '选六中六追加奖金', '选六中六追加注数', '选十中十追加奖金', '选十中十追加注数']
+2026-11-28 17:51:18,481 - INFO - Successfully updated data/快乐8_lottery_data.csv
+2026-11-28 17:54:35,441 - INFO - 日志文件保存在：/Users/clarkkong/Library/Mobile Documents/com~apple~CloudDocs/PycharmProjects/Lottery/my_log_file.log
+2026-11-28 17:54:35,607 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:36,187 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:36,775 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:37,370 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:37,955 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:38,540 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:39,121 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-28 17:54:39,709 - ERROR - 获取系统最新期号出错: Expecting value: line 1 column 1 (char 0)
+2026-11-29 13:15:33,891 - INFO - 日志文件保存在：/Users/clarkkong/Library/Mobile Documents/com~apple~CloudDocs/PycharmProjects/Lottery/my_log_file.log
+2026-11-29 13:15:34,184 - INFO - ✅ 双色球 数据已是最新 (最新期号: 2026136)。
+2026-11-29 13:15:36,343 - INFO - 🔄 福彩3D 发现新数据: 本地 2026316 -> 系统 2026318
+2026-11-29 13:15:37,373 - INFO - ➕ 福彩3D 处理 3 条记录 (含覆盖更新)
+2026-11-29 13:15:37,785 - INFO - 💾 福彩3D 增量/覆盖更新完成，已保存至 data/福彩3D_lottery_data.csv
+2026-11-29 13:15:39,902 - INFO - 🔄 七乐彩 发现新数据: 本地 2026136 -> 系统 2026137
+2026-11-29 13:15:41,032 - INFO - ➕ 七乐彩 处理 2 条记录 (含覆盖更新)
+2026-11-29 13:15:41,177 - INFO - 💾 七乐彩 增量/覆盖更新完成，已保存至 data/七乐彩_lottery_data.csv
+2026-11-29 13:15:43,601 - INFO - 🔄 快乐8 发现新数据: 本地 2026316 -> 系统 2026318
+2026-11-29 13:15:44,873 - INFO - ➕ 快乐8 处理 3 条记录 (含覆盖更新)
+2026-11-29 13:15:45,292 - INFO - 💾 快乐8 增量/覆盖更新完成，已保存至 data/快乐8_lottery_data.csv
+2026-11-29 13:15:47,405 - INFO - 🔄 超级大乐透 发现新数据: 本地 26135 -> 系统 26136
+2026-11-29 13:15:48,546 - INFO - ➕ 超级大乐透 处理 2 条记录 (含覆盖更新)
+2026-11-29 13:15:48,740 - INFO - 💾 超级大乐透 增量/覆盖更新完成，已保存至 data/超级大乐透_lottery_data.csv
+2026-11-29 13:15:50,896 - INFO - 🔄 排列三 发现新数据: 本地 26316 -> 系统 26318
+2026-11-29 13:15:52,053 - INFO - ➕ 排列三 处理 3 条记录 (含覆盖更新)
+2026-11-29 13:15:52,265 - INFO - 💾 排列三 增量/覆盖更新完成，已保存至 data/排列三_lottery_data.csv
+2026-11-29 13:15:54,418 - INFO - 🔄 排列五 发现新数据: 本地 26316 -> 系统 26318
+2026-11-29 13:15:55,624 - INFO - ➕ 排列五 处理 3 条记录 (含覆盖更新)
+2026-11-29 13:15:55,770 - INFO - 💾 排列五 增量/覆盖更新完成，已保存至 data/排列五_lottery_data.csv
+2026-11-29 13:15:57,874 - INFO - 🔄 七星彩 发现新数据: 本地 26135 -> 系统 26136
+2026-11-29 13:15:58,998 - INFO - ➕ 七星彩 处理 2 条记录 (含覆盖更新)
+2026-11-29 13:15:59,043 - INFO - 💾 七星彩 增量/覆盖更新完成，已保存至 data/七星彩_lottery_data.csv
+2026-11-29 13:16:01,051 - INFO - Processing data/超级大乐透_lottery_data.csv (Type: 超级大乐透)...
+2026-11-29 13:16:04,111 - INFO - Successfully updated data/超级大乐透_lottery_data.csv
+2026-11-29 13:16:04,112 - INFO - Processing data/七星彩_lottery_data.csv (Type: 七星彩)...
+2026-11-29 13:16:04,116 - INFO - Dropping outdated/incorrect columns for 七星彩: ['一等奖追加奖金', '一等奖追加注数', '三等奖追加奖金', '三等奖追加注数', '二等奖追加奖金', '二等奖追加注数', '五等奖追加奖金', '五等奖追加注数', '六等奖追加奖金', '六等奖追加注数', '四等奖追加奖金', '四等奖追加注数']
+2026-11-29 13:16:04,988 - INFO - Successfully updated data/七星彩_lottery_data.csv
+2026-11-29 13:16:04,988 - INFO - Processing data/排列三_lottery_data.csv (Type: 排列三)...
+2026-11-29 13:16:10,187 - INFO - Successfully updated data/排列三_lottery_data.csv
+2026-11-29 13:16:10,187 - INFO - Processing data/七乐彩_lottery_data.csv (Type: 七乐彩)...
+2026-11-29 13:16:13,430 - INFO - Successfully updated data/七乐彩_lottery_data.csv
+2026-11-29 13:16:13,432 - INFO - Processing data/福彩3D_lottery_data.csv (Type: 福彩3D)...
+2026-11-29 13:16:18,635 - INFO - Successfully updated data/福彩3D_lottery_data.csv
+2026-11-29 13:16:18,636 - INFO - Processing data/双色球_lottery_data.csv (Type: 双色球)...
+2026-11-29 13:16:18,653 - INFO - Dropping outdated/incorrect columns for 双色球: ['一等奖追加奖金', '一等奖追加注数', '二等奖追加奖金', '二等奖追加注数', '六等奖追加奖金', '六等奖追加注数']
+2026-11-29 13:16:22,019 - INFO - Successfully updated data/双色球_lottery_data.csv
+2026-11-29 13:16:22,019 - INFO - Processing data/排列五_lottery_data.csv (Type: 排列五)...
+2026-11-29 13:16:27,326 - INFO - Successfully updated data/排列五_lottery_data.csv
+2026-11-29 13:16:27,327 - INFO - Processing data/快乐8_lottery_data.csv (Type: 快乐8)...
+2026-11-29 13:16:27,428 - INFO - Dropping outdated/incorrect columns for 快乐8: ['选九中九追加奖金', '选九中九追加注数', '选二中二追加奖金', '选二中二追加注数', '选五中五追加奖金', '选五中五追加注数', '选六中六追加奖金', '选六中六追加注数', '选十中十追加奖金', '选十中十追加注数']
+2026-11-29 13:16:33,064 - INFO - Successfully updated data/快乐8_lottery_data.csv
