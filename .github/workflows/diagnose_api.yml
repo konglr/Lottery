@@ -5,44 +5,34 @@ on:
 
 jobs:
   diagnose:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - name: 测试公共代理中继
+      - name: 测试各数据源
+        shell: bash
         run: |
-          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          TARGET='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
-          ENC=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=''))" "$TARGET")
+          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.117 Safari/537.36'
+          ZHCW='https://jc.zhcw.com/port/client_json.php?callback=jQuery1_1&transactionType=10001001&lotteryId=1&issueCount=1&type=0&pageNum=1&pageSize=100&tt=0.123&_=1'
+          CWL='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
+          ST='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
+          F500='https://datachart.500.com/ssq/history/newinc/history.php?limit=2&sort=0'
 
-          for spec in \
-            "allorigins|https://api.allorigins.win/raw?url=$ENC" \
-            "jina|https://r.jina.ai/$TARGET" \
-            "corsproxy|https://corsproxy.io/?url=$ENC" \
-            "codetabs|https://api.codetabs.com/v1/proxy?quest=$ENC" \
-            "thingproxy|https://thingproxy.freeboard.io/fetch/$TARGET" \
-            "whateverorigin|https://www.whateverorigin.org/get?url=$ENC" \
-            ; do
-            name="${spec%%|*}"; url="${spec#*|}"
-            code=$(curl -s -o /tmp/p_$name.txt -w "%{http_code}" --max-time 30 -H "User-Agent: $UA" "$url" || echo "ERR")
-            size=$(wc -c < /tmp/p_$name.txt 2>/dev/null || echo 0)
-            printf "%-15s HTTP %-5s size=%-7s " "$name" "$code" "$size"
-            head -c 90 /tmp/p_$name.txt 2>/dev/null | tr -d '\n'
-            echo ""
-          done
+          echo "### runner IP: $(curl -s --max-time 15 https://api.ipify.org || echo unknown)"
 
-      - name: 测试替代数据源
-        run: |
-          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          for spec in \
-            "500chart|https://datachart.500.com/ssq/history/newinc/history.php?limit=3&sort=0" \
-            "500kj|https://kaijiang.500.com/ssq.shtml" \
-            "zhcw_main|https://www.zhcw.com/kjxx/" \
-            "gov_cn|https://www.lottery.gov.cn/kj/kjlb.html" \
-            "cwl_home|https://www.cwl.gov.cn/ygkj/wqkjgg/" \
-            "sporttery_static|https://static.sporttery.cn/" \
-            ; do
-            name="${spec%%|*}"; url="${spec#*|}"
-            code=$(curl -s -o /tmp/s_$name.txt -w "%{http_code}" --max-time 30 -H "User-Agent: $UA" "$url" || echo "ERR")
-            size=$(wc -c < /tmp/s_$name.txt 2>/dev/null || echo 0)
-            printf "%-16s HTTP %-5s size=%s\n" "$name" "$code" "$size"
-          done
+          check () {
+            name="$1"; url="$2"; extra="$3"
+            code=$(curl -s -o /tmp/body.txt -w "%{http_code}" --max-time 25 $extra -H "User-Agent: $UA" "$url" 2>/dev/null || echo ERR)
+            size=$(wc -c < /tmp/body.txt 2>/dev/null | tr -d ' ')
+            headtxt=$(head -c 70 /tmp/body.txt 2>/dev/null | tr -d '\r\n')
+            printf "%-10s HTTP %-5s size=%-8s %s\n" "$name" "$code" "$size" "$headtxt"
+          }
+
+          check zhcw   "$ZHCW" ""
+          check cwl    "$CWL"  "-H Referer:https://www.cwl.gov.cn/ygkj/wqkjgg/"
+          check sport  "$ST"   "-H Referer:https://static.sporttery.cn/"
+          check f500   "$F500" ""
