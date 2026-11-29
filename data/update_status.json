@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "last_run_at": "2026-11-29T14:30:06+08:00",
+  "last_success_at": "2026-11-29T14:30:06+08:00",
+  "last_run_ok": true,
+  "last_error": null,
+  "lotteries": {
+    "双色球": {
+      "issue": "2026136",
+      "updated": false,
+      "error": null
+    },
+    "福彩3D": {
+      "issue": "2026318",
+      "updated": false,
+      "error": null
+    },
+    "七乐彩": {
+      "issue": "2026137",
+      "updated": false,
+      "error": null
+    },
+    "快乐8": {
+      "issue": "2026318",
+      "updated": false,
+      "error": null
+    },
+    "超级大乐透": {
+      "issue": "26136",
+      "updated": false,
+      "error": null
+    },
+    "排列三": {
+      "issue": "26318",
+      "updated": false,
+      "error": null
+    },
+    "排列五": {
+      "issue": "26318",
+      "updated": false,
+      "error": null
+    },
+    "七星彩": {
+      "issue": "26136",
+      "updated": false,
+      "error": null
+    }
+  }
+}
