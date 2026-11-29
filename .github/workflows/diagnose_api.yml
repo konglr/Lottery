@@ -5,43 +5,21 @@ on:
 
 jobs:
   diagnose:
-    name: ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - name: 测试各数据源
+      - name: 测试 17500.cn 与其它候选源
         shell: bash
         run: |
           set +e
-          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.117 Safari/537.36'
-          ZHCW='https://jc.zhcw.com/port/client_json.php?callback=jQuery1_1&transactionType=10001001&lotteryId=1&issueCount=1&type=0&pageNum=1&pageSize=100&tt=0.123&_=1'
-          CWL='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
-          ST='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
-          F500='https://datachart.500.com/ssq/history/newinc/history.php?limit=2&sort=0'
-
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36'
           echo "### runner IP: $(curl -s --max-time 15 https://api.ipify.org 2>/dev/null || echo unknown)"
-
-          check () {
-            name="$1"; url="$2"; ref="$3"
-            body="body_$name.txt"
-            if [ -n "$ref" ]; then
-              code=$(curl -s -o "$body" -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" -H "Referer: $ref" "$url" 2>/dev/null)
-            else
-              code=$(curl -s -o "$body" -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" "$url" 2>/dev/null)
-            fi
-            [ -z "$code" ] && code="CONN_FAIL"
-            size=$(wc -c < "$body" 2>/dev/null | tr -d ' ')
-            [ -z "$size" ] && size=0
-            headtxt=$(head -c 70 "$body" 2>/dev/null | tr -d '\r\n')
-            printf "%-8s HTTP %-10s size=%-8s %s\n" "$name" "$code" "$size" "$headtxt"
-          }
-
-          check zhcw "$ZHCW" "https://www.zhcw.com/kjxx/"
-          check cwl  "$CWL"  "https://www.cwl.gov.cn/ygkj/wqkjgg/"
-          check sport "$ST"  "https://static.sporttery.cn/"
-          check f500 "$F500" ""
+          for code in ssq 3d dlt p3 p5 7xc qlc kl8; do
+            body="b_$code.txt"
+            st=$(curl -s -L -o "$body" -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" "https://www.17500.cn/getData/$code.TXT" 2>/dev/null)
+            [ -z "$st" ] && st="CONN_FAIL"
+            sz=$(wc -c < "$body" 2>/dev/null | tr -d ' '); [ -z "$sz" ] && sz=0
+            first=$(head -1 "$body" 2>/dev/null | cut -c1-60)
+            printf "17500/%-5s HTTP %-10s size=%-9s %s\n" "$code" "$st" "$sz" "$first"
+          done
           echo "### done"
