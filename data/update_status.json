@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "last_run_at": "2026-11-29T16:08:02+08:00",
-  "last_success_at": "2026-11-29T16:08:02+08:00",
+  "last_run_at": "2026-11-30T06:21:04+08:00",
+  "last_success_at": "2026-11-30T06:21:04+08:00",
   "last_run_ok": true,
   "last_error": null,
   "lotteries": {
     "双色球": {
-      "issue": 2026136,
+      "issue": 2026137,
       "updated": true,
       "error": null
     },
     "福彩3D": {
-      "issue": 2026318,
+      "issue": 2026319,
       "updated": true,
       "error": null
     },
@@ -21,7 +21,7 @@
       "error": null
     },
     "快乐8": {
-      "issue": 2026318,
+      "issue": 2026319,
       "updated": true,
       "error": null
     },
@@ -31,17 +31,17 @@
       "error": null
     },
     "排列三": {
-      "issue": 2026318,
+      "issue": 2026319,
       "updated": true,
       "error": null
     },
     "排列五": {
-      "issue": 2026318,
+      "issue": 2026319,
       "updated": true,
       "error": null
     },
     "七星彩": {
-      "issue": 26136,
+      "issue": 26137,
       "updated": true,
       "error": null
     }
