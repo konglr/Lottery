@@ -4,22 +4,47 @@ on:
   workflow_dispatch:
 
 jobs:
-  diagnose:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  arm:
+    name: arm64-runner
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
     steps:
-      - name: 测试 17500.cn 与其它候选源
+      - name: 测试
+        shell: bash
+        run: |
+          set +e
+          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.117 Safari/537.36'
+          echo "### IP: $(curl -s --max-time 15 https://api.ipify.org 2>/dev/null || echo unknown)"
+          code=$(curl -s -o b1.txt -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" -H 'Referer: https://www.zhcw.com/kjxx/' 'https://jc.zhcw.com/port/client_json.php?callback=cb&transactionType=10001001&lotteryId=1&issueCount=1&type=0&pageNum=1&pageSize=100&tt=0.123&_=1')
+          echo "zhcw HTTP $code  $(head -c 80 b1.txt)"
+          code=$(curl -s -o b2.txt -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC')
+          echo "cwl  HTTP $code  $(head -c 80 b2.txt)"
+          code=$(curl -s -o b3.txt -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" -H 'Referer: https://static.sporttery.cn/' 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1')
+          echo "sport HTTP $code  $(head -c 80 b3.txt)"
+          echo "### done"
+
+  json:
+    name: 17500-json-probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 测试 JSON 变体
         shell: bash
         run: |
           set +e
           UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36'
-          echo "### runner IP: $(curl -s --max-time 15 https://api.ipify.org 2>/dev/null || echo unknown)"
-          for code in ssq 3d dlt p3 p5 7xc qlc kl8; do
-            body="b_$code.txt"
-            st=$(curl -s -L -o "$body" -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" "https://www.17500.cn/getData/$code.TXT" 2>/dev/null)
+          for u in \
+            "https://data.17500.cn/ssq.json" \
+            "https://data.17500.cn/ssq_asc.json" \
+            "https://www.17500.cn/getData/ssq.json" \
+            "https://data.17500.cn/kl8_asc.txt" \
+            "https://data.17500.cn/7lc_asc.txt" \
+            "https://data.17500.cn/p3_asc.txt" \
+            "https://data.17500.cn/p5_asc.txt" \
+            "https://data.17500.cn/dlt_asc.txt" \
+            ; do
+            st=$(curl -s -L -o j.txt -w "%{http_code}" --max-time 20 -H "User-Agent: $UA" "$u" 2>/dev/null)
             [ -z "$st" ] && st="CONN_FAIL"
-            sz=$(wc -c < "$body" 2>/dev/null | tr -d ' '); [ -z "$sz" ] && sz=0
-            first=$(head -1 "$body" 2>/dev/null | cut -c1-60)
-            printf "17500/%-5s HTTP %-10s size=%-9s %s\n" "$code" "$st" "$sz" "$first"
+            printf "%-42s HTTP %-9s %s\n" "${u#https://}" "$st" "$(head -c 60 j.txt | tr -d '\r\n')"
           done
           echo "### done"
