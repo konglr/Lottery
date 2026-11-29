@@ -8,59 +8,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: 福彩接口请求头矩阵
-        run: |
-          URL='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
-          UA_FULL='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          UA_SHORT='Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36'
-
-          echo "### A: 仅 UA_FULL"
-          curl -s -o /tmp/a.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" "$URL"
-
-          echo "### B: UA_FULL + Referer"
-          curl -s -o /tmp/b.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
-
-          echo "### C: UA_SHORT + Referer (无 Accept)"
-          curl -s -o /tmp/c.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_SHORT" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
-
-          echo "### D: UA_FULL + Referer + Accept"
-          curl -s -o /tmp/d.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' -H 'Accept: application/json, text/javascript, */*; q=0.01' "$URL"
-
-          echo "### E: UA_FULL + Referer + X-Requested-With"
-          curl -s -o /tmp/e.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' -H 'X-Requested-With: XMLHttpRequest' "$URL"
-
-          echo "### F: 先访问首页拿 cookie 再请求"
-          curl -s -c /tmp/ck.txt -o /dev/null --max-time 30 -H "User-Agent: $UA_FULL" 'https://www.cwl.gov.cn/ygkj/wqkjgg/'
-          curl -s -b /tmp/ck.txt -o /tmp/f.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
-
-          echo "### G: HTTP/1.1"
-          curl -s --http1.1 -o /tmp/g.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
-
-          echo "### 内容预览 (各方案前 120 字节)"
-          for f in a b c d e f g; do
-            printf "%s => " "$f"; head -c 120 /tmp/$f.json 2>/dev/null; echo ""
-          done
-
-      - name: 体彩接口矩阵
-        run: |
-          URL='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
-          UA_FULL='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          echo "### 体彩 - UA_FULL + Referer"
-          curl -s -o /tmp/s1.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://static.sporttery.cn/' "$URL"
-          echo "### 体彩 - 先首页拿 cookie"
-          curl -s -c /tmp/sck.txt -o /dev/null --max-time 30 -H "User-Agent: $UA_FULL" 'https://static.sporttery.cn/'
-          curl -s -b /tmp/sck.txt -o /tmp/s2.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://static.sporttery.cn/' "$URL"
-          echo "### 体彩 - 备用域名 api.sporttery.cn"
-          curl -s -o /tmp/s3.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=30&isVerify=1&pageNo=1'
-          head -c 200 /tmp/s1.json; echo ""
-          head -c 200 /tmp/s2.json; echo ""
-          head -c 200 /tmp/s3.json; echo ""
-
-      - name: 其他候选数据源
+      - name: 测试公共代理中继
         run: |
           UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          echo "### api.api68.com 聚合接口"
-          curl -s -o /tmp/x1.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 25 -H "User-Agent: $UA" 'https://api.api68.com/ssq?limit=1'
-          head -c 200 /tmp/x1.json; echo ""
-          echo "### zhcw 主站"
-          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 25 -H "User-Agent: $UA" 'https://www.zhcw.com/kjxx/'
+          TARGET='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
+          ENC=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=''))" "$TARGET")
+
+          for spec in \
+            "allorigins|https://api.allorigins.win/raw?url=$ENC" \
+            "jina|https://r.jina.ai/$TARGET" \
+            "corsproxy|https://corsproxy.io/?url=$ENC" \
+            "codetabs|https://api.codetabs.com/v1/proxy?quest=$ENC" \
+            "thingproxy|https://thingproxy.freeboard.io/fetch/$TARGET" \
+            "whateverorigin|https://www.whateverorigin.org/get?url=$ENC" \
+            ; do
+            name="${spec%%|*}"; url="${spec#*|}"
+            code=$(curl -s -o /tmp/p_$name.txt -w "%{http_code}" --max-time 30 -H "User-Agent: $UA" "$url" || echo "ERR")
+            size=$(wc -c < /tmp/p_$name.txt 2>/dev/null || echo 0)
+            printf "%-15s HTTP %-5s size=%-7s " "$name" "$code" "$size"
+            head -c 90 /tmp/p_$name.txt 2>/dev/null | tr -d '\n'
+            echo ""
+          done
+
+      - name: 测试替代数据源
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+          for spec in \
+            "500chart|https://datachart.500.com/ssq/history/newinc/history.php?limit=3&sort=0" \
+            "500kj|https://kaijiang.500.com/ssq.shtml" \
+            "zhcw_main|https://www.zhcw.com/kjxx/" \
+            "gov_cn|https://www.lottery.gov.cn/kj/kjlb.html" \
+            "cwl_home|https://www.cwl.gov.cn/ygkj/wqkjgg/" \
+            "sporttery_static|https://static.sporttery.cn/" \
+            ; do
+            name="${spec%%|*}"; url="${spec#*|}"
+            code=$(curl -s -o /tmp/s_$name.txt -w "%{http_code}" --max-time 30 -H "User-Agent: $UA" "$url" || echo "ERR")
+            size=$(wc -c < /tmp/s_$name.txt 2>/dev/null || echo 0)
+            printf "%-16s HTTP %-5s size=%s\n" "$name" "$code" "$size"
+          done
