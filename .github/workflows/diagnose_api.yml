@@ -16,23 +16,32 @@ jobs:
       - name: 测试各数据源
         shell: bash
         run: |
+          set +e
           UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.117 Safari/537.36'
           ZHCW='https://jc.zhcw.com/port/client_json.php?callback=jQuery1_1&transactionType=10001001&lotteryId=1&issueCount=1&type=0&pageNum=1&pageSize=100&tt=0.123&_=1'
           CWL='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
           ST='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
           F500='https://datachart.500.com/ssq/history/newinc/history.php?limit=2&sort=0'
 
-          echo "### runner IP: $(curl -s --max-time 15 https://api.ipify.org || echo unknown)"
+          echo "### runner IP: $(curl -s --max-time 15 https://api.ipify.org 2>/dev/null || echo unknown)"
 
           check () {
-            name="$1"; url="$2"; extra="$3"
-            code=$(curl -s -o /tmp/body.txt -w "%{http_code}" --max-time 25 $extra -H "User-Agent: $UA" "$url" 2>/dev/null || echo ERR)
-            size=$(wc -c < /tmp/body.txt 2>/dev/null | tr -d ' ')
-            headtxt=$(head -c 70 /tmp/body.txt 2>/dev/null | tr -d '\r\n')
-            printf "%-10s HTTP %-5s size=%-8s %s\n" "$name" "$code" "$size" "$headtxt"
+            name="$1"; url="$2"; ref="$3"
+            body="body_$name.txt"
+            if [ -n "$ref" ]; then
+              code=$(curl -s -o "$body" -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" -H "Referer: $ref" "$url" 2>/dev/null)
+            else
+              code=$(curl -s -o "$body" -w "%{http_code}" --max-time 25 -H "User-Agent: $UA" "$url" 2>/dev/null)
+            fi
+            [ -z "$code" ] && code="CONN_FAIL"
+            size=$(wc -c < "$body" 2>/dev/null | tr -d ' ')
+            [ -z "$size" ] && size=0
+            headtxt=$(head -c 70 "$body" 2>/dev/null | tr -d '\r\n')
+            printf "%-8s HTTP %-10s size=%-8s %s\n" "$name" "$code" "$size" "$headtxt"
           }
 
-          check zhcw   "$ZHCW" ""
-          check cwl    "$CWL"  "-H Referer:https://www.cwl.gov.cn/ygkj/wqkjgg/"
-          check sport  "$ST"   "-H Referer:https://static.sporttery.cn/"
-          check f500   "$F500" ""
+          check zhcw "$ZHCW" "https://www.zhcw.com/kjxx/"
+          check cwl  "$CWL"  "https://www.cwl.gov.cn/ygkj/wqkjgg/"
+          check sport "$ST"  "https://static.sporttery.cn/"
+          check f500 "$F500" ""
+          echo "### done"
