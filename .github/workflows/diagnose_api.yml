@@ -6,41 +6,61 @@ on:
 jobs:
   diagnose:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - name: 诊断
+      - name: 福彩接口请求头矩阵
         run: |
-          echo "=== 福彩官方接口 (www.cwl.gov.cn) ==="
-          curl -s -o /tmp/cwl.json -w "HTTP %{http_code}\n" --max-time 30 \
-            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' \
-            -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' \
-            -H 'Accept: application/json, text/javascript, */*; q=0.01' \
-            'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
-          head -c 300 /tmp/cwl.json; echo ""
+          URL='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC'
+          UA_FULL='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+          UA_SHORT='Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36'
 
-          echo "=== 体彩官方接口 - 无 Referer ==="
-          curl -s -o /tmp/st1.json -w "HTTP %{http_code}\n" --max-time 30 \
-            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' \
-            'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
-          head -c 300 /tmp/st1.json; echo ""
+          echo "### A: 仅 UA_FULL"
+          curl -s -o /tmp/a.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" "$URL"
 
-          echo "=== 体彩官方接口 - 带 Referer ==="
-          curl -s -o /tmp/st2.json -w "HTTP %{http_code}\n" --max-time 30 \
-            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' \
-            -H 'Referer: https://static.sporttery.cn/' \
-            'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
-          head -c 300 /tmp/st2.json; echo ""
+          echo "### B: UA_FULL + Referer"
+          curl -s -o /tmp/b.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
 
-          echo "=== 体彩接口 HTTP/1.1 ==="
-          curl -s -o /tmp/st3.json -w "HTTP %{http_code}\n" --http1.1 --max-time 30 \
-            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' \
-            'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
-          head -c 300 /tmp/st3.json; echo ""
+          echo "### C: UA_SHORT + Referer (无 Accept)"
+          curl -s -o /tmp/c.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_SHORT" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
 
-          echo "=== 体彩接口 pageSize=30 + Origin ==="
-          curl -s -o /tmp/st4.json -w "HTTP %{http_code}\n" --max-time 30 \
-            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' \
-            -H 'Referer: https://static.sporttery.cn/' \
-            -H 'Origin: https://static.sporttery.cn' \
-            'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=30&isVerify=1&pageNo=1'
-          head -c 300 /tmp/st4.json; echo ""
+          echo "### D: UA_FULL + Referer + Accept"
+          curl -s -o /tmp/d.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' -H 'Accept: application/json, text/javascript, */*; q=0.01' "$URL"
+
+          echo "### E: UA_FULL + Referer + X-Requested-With"
+          curl -s -o /tmp/e.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' -H 'X-Requested-With: XMLHttpRequest' "$URL"
+
+          echo "### F: 先访问首页拿 cookie 再请求"
+          curl -s -c /tmp/ck.txt -o /dev/null --max-time 30 -H "User-Agent: $UA_FULL" 'https://www.cwl.gov.cn/ygkj/wqkjgg/'
+          curl -s -b /tmp/ck.txt -o /tmp/f.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
+
+          echo "### G: HTTP/1.1"
+          curl -s --http1.1 -o /tmp/g.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' "$URL"
+
+          echo "### 内容预览 (各方案前 120 字节)"
+          for f in a b c d e f g; do
+            printf "%s => " "$f"; head -c 120 /tmp/$f.json 2>/dev/null; echo ""
+          done
+
+      - name: 体彩接口矩阵
+        run: |
+          URL='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1'
+          UA_FULL='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+          echo "### 体彩 - UA_FULL + Referer"
+          curl -s -o /tmp/s1.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://static.sporttery.cn/' "$URL"
+          echo "### 体彩 - 先首页拿 cookie"
+          curl -s -c /tmp/sck.txt -o /dev/null --max-time 30 -H "User-Agent: $UA_FULL" 'https://static.sporttery.cn/'
+          curl -s -b /tmp/sck.txt -o /tmp/s2.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" -H 'Referer: https://static.sporttery.cn/' "$URL"
+          echo "### 体彩 - 备用域名 api.sporttery.cn"
+          curl -s -o /tmp/s3.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 30 -H "User-Agent: $UA_FULL" 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=30&isVerify=1&pageNo=1'
+          head -c 200 /tmp/s1.json; echo ""
+          head -c 200 /tmp/s2.json; echo ""
+          head -c 200 /tmp/s3.json; echo ""
+
+      - name: 其他候选数据源
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+          echo "### api.api68.com 聚合接口"
+          curl -s -o /tmp/x1.json -w "HTTP %{http_code} size=%{size_download}\n" --max-time 25 -H "User-Agent: $UA" 'https://api.api68.com/ssq?limit=1'
+          head -c 200 /tmp/x1.json; echo ""
+          echo "### zhcw 主站"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 25 -H "User-Agent: $UA" 'https://www.zhcw.com/kjxx/'
