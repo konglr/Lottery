@@ -1,0 +1,76 @@
+name: 更新开奖数据
+
+# 每天北京时间 00:00 执行
+# GitHub Actions 的 cron 使用 UTC：16:00 UTC = 北京时间次日 00:00
+on:
+  schedule:
+    - cron: '0 16 * * *'
+  # 允许在 GitHub 网页上（Actions 面板）手动触发
+  workflow_dispatch:
+
+concurrency:
+  group: lottery-data-update
+  # 不取消正在运行的任务，避免两次更新同时写文件
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: 抓取并更新开奖数据
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements-ci.txt
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-ci.txt
+
+      - name: 更新开奖数据
+        # 即使部分彩种抓取失败也继续：脚本会把失败原因写进状态文件，
+        # 下面的提交步骤仍会推送，页面即可显示红色失败状态。
+        continue-on-error: true
+        env:
+          TZ: Asia/Shanghai
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -u request_data_update.py --no-publish
+
+      - name: 提交并推送到 main
+        if: always()
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- \
+            "data/双色球_lottery_data.csv" \
+            "data/福彩3D_lottery_data.csv" \
+            "data/七乐彩_lottery_data.csv" \
+            "data/快乐8_lottery_data.csv" \
+            "data/超级大乐透_lottery_data.csv" \
+            "data/排列三_lottery_data.csv" \
+            "data/排列五_lottery_data.csv" \
+            "data/七星彩_lottery_data.csv" \
+            "data/update_status.json"
+
+          if git diff --cached --quiet; then
+            echo "数据无变化，无需提交。"
+            exit 0
+          fi
+
+          git commit -m "chore: 自动更新开奖数据 [skip ci]"
+          git push origin HEAD:main

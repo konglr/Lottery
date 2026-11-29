@@ -1,0 +1,4 @@
+# GitHub Actions 数据更新任务所需依赖（精简版，避免安装 Streamlit/AI SDK 等无关大包）
+pandas>=2.0
+requests>=2.28
+tqdm>=4.64

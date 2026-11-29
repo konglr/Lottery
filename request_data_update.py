@@ -141,7 +141,13 @@ def update_lottery_incremental(lottery_id, lottery_name, data_dir=None):
     return {"issue": int(df_final['issue'].max()), "updated": True, "error": None}
 
 
-def main():
+def main(publish=True):
+    """更新全部彩种数据。
+
+    参数:
+        publish: 是否在更新后执行 git commit + push。
+                 GitHub Actions 中传 False，由 workflow 自行提交推送。
+    """
     data_dir = os.path.join(PROJECT_ROOT, "data")
     os.makedirs(data_dir, exist_ok=True)
 
@@ -183,12 +189,17 @@ def main():
     write_status(status, STATUS_FILE)
     logging.info(f"📝 已写入更新状态: {STATUS_FILE}")
 
-    # 提交并推送数据 + 状态文件，使 Streamlit Cloud 能自动重新部署
-    publish_result = publish_data_changes(
-        PROJECT_ROOT,
-        commit_message="chore: 自动更新开奖数据",
-    )
-    logging.info(f"📤 Git 发布结果: {publish_result['message']}")
+    # 提交并推送数据 + 状态文件，使 Streamlit Cloud 能自动重新部署。
+    # 在 GitHub Actions 中由 workflow 自己执行 git push（权限/凭证由 Actions 提供），
+    # 因此用 --no-publish 跳过这里的本地推送。
+    if publish:
+        publish_result = publish_data_changes(
+            PROJECT_ROOT,
+            commit_message="chore: 自动更新开奖数据",
+        )
+        logging.info(f"📤 Git 发布结果: {publish_result['message']}")
+    else:
+        logging.info("⏭️ 已跳过本地 git 推送（--no-publish），由外部流程提交")
 
     if ok:
         logging.info("🎉 全部彩种数据更新完成")
@@ -199,4 +210,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # 支持 --no-publish：仅更新数据与状态文件，不执行 git commit/push
+    _no_publish = "--no-publish" in sys.argv[1:]
+    sys.exit(main(publish=not _no_publish))
