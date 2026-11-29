@@ -14,29 +14,42 @@
    - **Filename Convention**: `<lottery_code>_<period>_<variant>.json`
      - *Example*: `fsw_26083_prediction.json`, `2026196_predictions_v10.json`
 
-## Automated Data Update (自动数据更新)
+## Automated Data Update (自动数据更新) — 云端 GitHub Actions
 
-- **Scheduler**: macOS launchd agent `com.clarkkong.lottery.datadaily`
-  - **Config**: `scripts/com.clarkkong.lottery.datadaily.plist` (installed to `~/Library/LaunchAgents/`)
-  - **Schedule**: Daily at 00:00 local time
-  - **Runs**: `venv_315/bin/python request_data_update.py` from the project root
-  - **Manual trigger**: `launchctl start com.clarkkong.lottery.datadaily`
-  - **Logs**: `logs/data_update.out.log` / `logs/data_update.err.log`
+- **Scheduler**: GitHub Actions workflow `.github/workflows/update_lottery_data.yml`
+  - **Schedule**: `cron: '0 16 * * *'` (UTC) = 北京时间每日 00:00
+  - **Manual trigger**: Actions 面板 → “更新开奖数据” → Run workflow
+  - **Runner**: `ubuntu-latest`；`TZ: Asia/Shanghai` 保证状态文件时间戳为北京时间
 
-- **Pipeline**: `request_data_update.py` → incremental fetch per lottery →
-  `process_all_files()` → write `data/update_status.json` → commit + push to GitHub.
-  The push is required: Streamlit Cloud redeploys from GitHub, so without it the
-  cloud page keeps serving stale CSV data.
+- **Data source**: `data.17500.cn` / `www.17500.cn/getData`（纯文本历史数据）
+  - **为什么不用中彩网/福彩官网/体彩官网**：这些站点前的 WAF 会拦截 GitHub
+    Actions runner 的 IP 段。实测四类 runner 全部失败：
+    `jc.zhcw.com` 连接被重置、`www.cwl.gov.cn` 返回 403（网宿云安全）、
+    `webapi.sporttery.cn` 返回 567（TencentEdgeOne）。
+  - 17500 站点在国内、无 WAF，实测 runner 可正常访问，覆盖全部 8 个彩种。
+  - 各彩种字段布局见 `funcs/lottery_sources.py` 的 `FIELD_SPECS`（已与历史 CSV 逐条核对）。
+  - 代码与主站 URL 不一致：ssq/3d/7lc/kl8/dlt/7xc 用 `data.17500.cn/<code>_asc.txt`，
+    p3/p5 只在 `www.17500.cn/getData/<code>.TXT`。`_candidate_urls()` 已按此顺序回退。
+
+- **Pipeline**: `request_data_update_ci.py` → `funcs/lottery_sources.fetch_lottery()`
+  → `funcs/merge_lottery_data.merge_lottery()` → `process_all_files()`
+  → write `data/update_status.json` → workflow `git add`/`commit`/`push` 到 main。
+  推送是必需的：Streamlit Cloud 从 GitHub 部署，不推送则云端仍是旧数据。
+
+- **Local run**: `python request_data_update.py`（同源同逻辑，结束后自动 commit+push）；
+  `--no-publish` 可只更新不推送。CI 入口复用 `request_data_update.main(publish=False)`。
 
 - **Status file**: `data/update_status.json` (writer: `funcs/update_status.py`)
   - Fields: `last_run_at`, `last_success_at`, `last_run_ok`, `last_error`, `lotteries`
-  - Reader: `views/components.py:render_update_time_footer()` → sidebar footer
-    (status dot + timestamp; tooltip lists each lottery's latest issue)
+  - Reader: `views/components.py:render_update_time_footer()` → 侧边栏底部
+    （状态圆点 + 时间戳；悬停显示各彩种最新期号）
 
 - **Constraints when touching this pipeline**:
-  - `request_data_update.py` must `os.chdir(PROJECT_ROOT)` *before* importing
-    `request_data_all` / `request_process_all_data` (they resolve paths via `os.getcwd()`).
-  - Only `data/*_lottery_data.csv` and `data/update_status.json` are auto-committed.
-    Never use `git add -A` (would sweep in `.DS_Store` and editor config).
-  - `load_full_data()` is keyed on the CSV mtime; keep that parameter when
-    changing it, or the page will serve stale data after a nightly update.
+  - `merge_lottery()` 只覆盖「本地最新期号及以后」的行，并保留全部历史与派生列；
+    不要改成整表覆盖（会丢掉 `winnerDetails` 派生出来的奇偶/和值/连号等列）。
+  - `funcs/lottery_sources.py` 解析出的 `winnerDetails` 字符串格式必须与
+    中彩网接口一致，`request_process_all_data.parse_awards()` 依赖它还原奖级列。
+  - 只有 `data/*_lottery_data.csv` 与 `data/update_status.json` 会被自动提交。
+    绝不要用 `git add -A`（会带入 `.DS_Store`、编辑器配置）。
+  - `load_full_data()` 以 CSV mtime 作为缓存键；改动时保留该参数，
+    否则每日更新后页面仍会显示旧数据。
