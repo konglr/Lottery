@@ -1,0 +1,36 @@
+name: 诊断 API 连通性
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 诊断
+        run: |
+          echo "=== runner IP ==="
+          curl -s https://api.ipify.org || true
+          echo ""
+          echo "=== DNS ==="
+          getent hosts jc.zhcw.com || echo "DNS FAIL jc.zhcw.com"
+          echo "=== TCP connect 443 ==="
+          timeout 15 bash -c 'cat < /dev/null > /dev/tcp/jc.zhcw.com/443' && echo "TCP OK" || echo "TCP FAIL"
+          echo "=== curl verbose (http1.1) ==="
+          curl -sS -v --http1.1 --max-time 25 -o /dev/null \
+            -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 Chrome/79.0.3945.117 Safari/537.36' \
+            -H 'Referer: https://www.zhcw.com/kjxx/' \
+            'https://jc.zhcw.com/port/client_json.php?transactionType=10001001&lotteryId=1&issueCount=1&type=0&pageNum=1&pageSize=100&tt=0.123&_=1' 2>&1 | tail -20
+          echo ""
+          echo "=== 备用接口: 中国福彩官网 (welfare) ==="
+          curl -sS -v --max-time 25 -o /dev/null \
+            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36' \
+            -H 'Referer: https://www.cwl.gov.cn/ygkj/wqkjgg/' \
+            'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=1&pageNo=1&pageSize=1&systemType=PC' 2>&1 | tail -15
+          echo ""
+          echo "=== 备用接口: 中国体彩网 (sports) ==="
+          curl -sS -v --max-time 25 -o /dev/null \
+            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36' \
+            -H 'Referer: https://static.sporttery.cn/' \
+            'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=1&isVerify=1&pageNo=1' 2>&1 | tail -15
