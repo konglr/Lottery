@@ -5,6 +5,113 @@ import logging
 from config import LOTTERY_CONFIG
 from funcs.update_status import STATUS_FILE, read_status, format_timestamp
 
+# --- 指标自适应字号 -------------------------------------------------------
+# st.metric 的数值字号固定为 2.25rem(36px)，不随窗口缩放变化，
+# 窄列时会被裁成 "450,203..." 这样带省略号的残缺文本。
+# 这里做两件事：
+#   1) 用 CSS Grid 让指标随窗口宽度自动换行，而不是把 4 个指标挤在一行里互相压缩；
+#   2) 用 CSS 容器查询(100cqi)按每个值的实际渲染宽度把字号缩放到刚好放得下。
+
+# Source Sans Pro 在 font-weight 400 下的单字符宽度(单位: em)，由浏览器实测标定
+_CHAR_ADVANCE = {
+    "0": 0.4970, "1": 0.4970, "2": 0.4970, "3": 0.4970, "4": 0.4970,
+    "5": 0.4970, "6": 0.4970, "7": 0.4970, "8": 0.4970, "9": 0.4970,
+    ",": 0.2492, ".": 0.2492, ":": 0.2492, "-": 0.3109, "/": 0.3505,
+    "%": 0.8245, " ": 0.2485,
+}
+# 兜底宽度：ASCII 常用字母按 0.55em 估算
+_DEFAULT_ADVANCE = 0.55
+# 中日韩字符为全角，1em
+_CJK_ADVANCE = 1.0
+
+# 数值字号的上下限（rem）：上限与 Streamlit 默认的 2.25rem 一致，
+# 下限保证缩到最窄时仍然可读
+_METRIC_VALUE_MAX_REM = 2.25
+_METRIC_VALUE_MIN_REM = 1.0
+# 网格轨道的最小宽度（px）：中等宽度下两列并排，宽度不足时换行成单列。
+# 轨道变窄时字号会由容器查询自动缩小，因此这里不必按最长的金额取值。
+_METRIC_TRACK_MIN_PX = 150
+# 安全余量，避免因字体渲染舍入导致最后一两个字符被裁掉
+_FIT_SAFETY = 1.03
+
+
+def _text_advance_em(text: str) -> float:
+    """估算一段文本在 Source Sans 下的渲染宽度（单位: em）。"""
+    total = 0.0
+    for ch in text:
+        if ch in _CHAR_ADVANCE:
+            total += _CHAR_ADVANCE[ch]
+        elif ord(ch) > 0x2E80:  # CJK 及全角标点
+            total += _CJK_ADVANCE
+        else:
+            total += _DEFAULT_ADVANCE
+    return total
+
+
+def _fit_font_size_css(key: str, value: str) -> str:
+    """为单个指标生成随容器宽度自适应的字号 CSS。
+
+    借助 `container-type: inline-size` + `100cqi`，字号会随列宽实时变化：
+    宽屏时保持 Streamlit 默认大小，窗口收窄时按比例缩小，直到文字刚好放得下。
+    """
+    value_em = max(_text_advance_em(value), 0.1) * _FIT_SAFETY
+    return f"""
+    .st-key-{key} {{
+        container-type: inline-size;
+    }}
+    .st-key-{key} [data-testid="stMetricValue"] {{
+        font-size: clamp(
+            {_METRIC_VALUE_MIN_REM}rem,
+            calc((100cqi - 4px) / {value_em:.4f}),
+            {_METRIC_VALUE_MAX_REM}rem
+        );
+    }}
+    /* 标签保持默认字号，放不下时换行显示，而不是被截断成 "本期销..." */
+    .st-key-{key} [data-testid="stMetricLabel"],
+    .st-key-{key} [data-testid="stMetricLabel"] .stMarkdownEllipsis,
+    .st-key-{key} [data-testid="stMetricLabel"] p {{
+        white-space: normal;
+        overflow-wrap: break-word;
+    }}
+    .st-key-{key} [data-testid="stMetricLabel"] .stMarkdownEllipsis {{
+        overflow: visible;
+        text-overflow: clip;
+    }}
+    """
+
+
+def _render_responsive_metric(label: str, value: str, key: str) -> str:
+    """渲染一个自适应字号的指标，并返回对应的 CSS。"""
+    with st.container(key=key):
+        st.metric(label, value)
+    return _fit_font_size_css(key, value)
+
+
+def _render_metric_grid(metric_items) -> None:
+    """渲染自适应指标网格。
+
+    `metric_items` 为 (label, value, key) 序列。使用 CSS Grid 的
+    `repeat(auto-fit, minmax(...))`：窗口够宽时一行排开，宽度不足时自动换行，
+    不会出现 4 个指标互相挤压到只剩几十像素的情况。
+    """
+    css_rules = []
+    with st.container(key="metrics_grid"):
+        for label, value, key in metric_items:
+            css_rules.append(_render_responsive_metric(label, value, key))
+    grid_css = f"""
+    .st-key-metrics_grid {{
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax({_METRIC_TRACK_MIN_PX}px, 1fr));
+        gap: 0.75rem 1.5rem;
+        margin-bottom: 0.25rem;
+    }}
+    .st-key-metrics_grid > div {{
+        min-width: 0;
+    }}
+    """
+    st.html("<style>" + grid_css + "".join(css_rules) + "</style>")
+
+
 @st.cache_data
 def load_raw_csv_bytes(lottery_name: str, mtime: float = 0.0):
     """Loads raw CSV file bytes and record count for download."""
@@ -157,20 +264,25 @@ def render_metrics(df, config):
     if df.empty: return
     row = df.iloc[0]
     st.subheader("最新开奖信息")
+
+    # 顶部指标独占一整行（不再挤在半宽列里），并使用自适应网格：
+    # 宽屏一行排开，窗口收窄时自动换行，同时字号随列宽缩放，数字始终完整。
+    display_date = str(row['开奖日期'])
+    if ' ' in display_date: display_date = display_date.split(' ')[0]
+    elif 'T' in display_date: display_date = display_date.split('T')[0]
+
+    metric_items = [("期号", str(row['期号']), "metric_issue"),
+                    ("开奖日期", display_date, "metric_date")]
+    if '本期销售金额' in row and not pd.isna(row['本期销售金额']):
+        metric_items.append(("本期销售金额", f"{float(row['本期销售金额']):,.0f}", "metric_sale"))
+    if '奖池累计金额' in row and not pd.isna(row['奖池累计金额']):
+        metric_items.append(("奖池累计金额", f"{float(row['奖池累计金额']):,.0f}", "metric_pool"))
+
+    _render_metric_grid(metric_items)
+
     col_left, col_right = st.columns([1, 1], gap="large")
-    
+
     with col_left:
-        c1, c2, c3, c4 = st.columns([1, 1.5, 2, 2])
-        with c1: st.metric("期号", str(row['期号']))
-        display_date = str(row['开奖日期'])
-        if ' ' in display_date: display_date = display_date.split(' ')[0]
-        elif 'T' in display_date: display_date = display_date.split('T')[0]
-        with c2: st.metric("开奖日期", display_date)
-        if '本期销售金额' in row and not pd.isna(row['本期销售金额']):
-            with c3: st.metric("本期销售金额", f"{float(row['本期销售金额']):,.0f}")
-        if '奖池累计金额' in row and not pd.isna(row['奖池累计金额']):
-            with c4: st.metric("奖池累计金额", f"{float(row['奖池累计金额']):,.0f}")
-        
         balls_html = ""
         for i in range(1, config['red_count']+1):
             col = f"{config['red_col_prefix']}{i}"
