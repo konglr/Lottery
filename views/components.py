@@ -134,12 +134,18 @@ def render_update_time_footer():
     dot = "🟢" if ok else "🔴"
     label = format_timestamp(shown_at) or "未知"
 
-    # 悬停提示：各彩种最新期号 + 失败原因
+    # 悬停提示：各彩种最新期号 + 校验结果 + 失败原因
     tip_lines = []
     for name, info in (status.get("lotteries") or {}).items():
         issue = info.get("issue")
         issue_txt = str(issue) if issue else "无"
-        tip_lines.append(f"{name}: {issue_txt}")
+        mark = "" if info.get("validation_ok", True) else " ⚠"
+        tip_lines.append(f"{name}: {issue_txt}{mark}")
+
+    # 校验未通过的彩种单独列出
+    validation_errors = status.get("validation_errors") or {}
+    if validation_errors:
+        tip_lines.append("校验未通过: " + ", ".join(validation_errors.keys()))
     if status.get("last_error"):
         tip_lines.append(f"最近错误: {status['last_error']}")
     help_text = " | ".join(tip_lines) if tip_lines else "暂无详情"

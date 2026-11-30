@@ -90,6 +90,8 @@ def build_status(results, ok, error=None, last_success_at=None):
         "last_run_ok": bool(ok),
         "last_error": error,
         "lotteries": results or {},
+        "validation_ok": True,
+        "validation_errors": {},
     }
 
 

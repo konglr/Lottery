@@ -64,7 +64,8 @@ class FieldSpec:
 
     def __init__(self, code, red_count, blue_count, prize_tiers,
                  order_ball_count=0, skip_after_balls=0, has_pool=True,
-                 award_etc_map=None, extra_prize_tiers=None, remark_overrides=None):
+                 award_etc_map=None, extra_prize_tiers=None, remark_overrides=None,
+                 issue_style="full"):
         self.code = code
         self.red_count = red_count
         self.blue_count = blue_count
@@ -76,6 +77,10 @@ class FieldSpec:
         self.extra_prize_tiers = extra_prize_tiers or []
         # 奖级 -> winnerDetails 中使用的 remark（与中彩网接口保持一致）
         self.remark_overrides = remark_overrides or {}
+        # 期号格式：
+        #   'full'  -> 7 位 YYYYNNN（福彩：2026136）
+        #   'short' -> 5 位 YYNNN  （体彩：26136）
+        self.issue_style = issue_style
 
 
 # 快乐8 各奖级在 17500 中的排列顺序
@@ -136,7 +141,7 @@ FIELD_SPECS = {
         "dlt", red_count=5, blue_count=2,
         prize_tiers=["一等奖", "二等奖", "三等奖", "四等奖", "五等奖",
                      "六等奖", "七等奖", "八等奖", "九等奖"],
-        order_ball_count=7, has_pool=True,
+        order_ball_count=7, has_pool=True, issue_style="short",
         award_etc_map={"一等奖": "1", "二等奖": "2", "三等奖": "3", "四等奖": "4",
                        "五等奖": "5", "六等奖": "6", "七等奖": "7", "八等奖": "8",
                        "九等奖": "9"},
@@ -144,24 +149,37 @@ FIELD_SPECS = {
     ),
     "排列三": FieldSpec(
         "p3", red_count=3, blue_count=0,
-        prize_tiers=["直选", "组选三", "组选六"], has_pool=False,
+        prize_tiers=["直选", "组选三", "组选六"], has_pool=False, issue_style="short",
         award_etc_map={"直选": "1", "组选三": "2", "组选六": "3"},
         # 中彩网原始 remark 用「组选3 / 组选6」，此处保持一致
         remark_overrides={"组选三": "组选3", "组选六": "组选6"},
     ),
     "排列五": FieldSpec(
         "p5", red_count=5, blue_count=0,
-        prize_tiers=["直选"], has_pool=False,
+        prize_tiers=["直选"], has_pool=False, issue_style="short",
         award_etc_map={"直选": "1"},
     ),
     "七星彩": FieldSpec(
         "7xc", red_count=6, blue_count=1,
         prize_tiers=["一等奖", "二等奖", "三等奖", "四等奖", "五等奖", "六等奖"],
-        has_pool=True,
+        has_pool=True, issue_style="short",
         award_etc_map={"一等奖": "1", "二等奖": "2", "三等奖": "3", "四等奖": "4",
                        "五等奖": "5", "六等奖": "6"},
     ),
 }
+
+
+def _normalize_issue(issue_str, spec):
+    """把 17500 的期号统一成本项目 CSV 使用的格式。
+
+    17500 的体彩数据（dlt/p3/p5/7xc）用 7 位 YYYYNNN（如 2026137），
+    而本项目 CSV 里存的是 5 位 YYNNN（如 26137）。
+    不做转换会导致同一期被当成两期，导致 CSV 行数翻倍。
+    """
+    s = str(issue_str).strip()
+    if spec.issue_style == "short" and len(s) == 7 and s.startswith("20"):
+        return s[2:]
+    return s
 
 
 def _candidate_urls(spec):
@@ -288,7 +306,7 @@ def parse_txt(text, spec):
             continue
 
         idx = 0
-        issue = parts[idx]; idx += 1
+        issue = _normalize_issue(parts[idx], spec); idx += 1
         open_time = parts[idx]; idx += 1
 
         reds = []

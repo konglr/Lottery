@@ -34,14 +34,17 @@ from funcs.lottery_sources import FIELD_SPECS, fetch_lottery
 from funcs.merge_lottery_data import merge_lottery
 from funcs.update_status import STATUS_FILE, build_status, read_status, write_status
 from funcs.git_publish import publish_data_changes
+from funcs.validate_data import validate_all, write_validation_status
 from request_process_all_data import process_all_files
 
 
-def main(publish=True):
+def main(publish=True, cross_check=False):
     """更新全部彩种数据。
 
     参数:
         publish: 是否在更新后执行 git commit + push（CI 中传 False）
+        cross_check: 是否与中彩网接口交叉校验（该接口会拦截云主机 IP，
+                     在 GitHub Actions 中不可用，本机运行可用）
     """
     data_dir = os.path.join(PROJECT_ROOT, "data")
     os.makedirs(data_dir, exist_ok=True)
@@ -75,6 +78,18 @@ def main(publish=True):
         logging.exception(f"❌ 后期统计加工处理失败: {e}")
         errors.append(f"后期统计加工: {e}")
 
+    # 校验数据：内部一致性 + （可选）与中彩网交叉校验
+    # 校验不通过时不阻断更新，但会把状态标记为失败，页面显示红色告警。
+    try:
+        validation = validate_all(cross_check=cross_check)
+        write_validation_status(validation, mark_failed=False)
+        failed = [k for k, v in validation.items() if not v["ok"]]
+        if failed:
+            errors.append(f"数据校验未通过: {failed}")
+    except Exception as e:
+        logging.exception(f"❌ 数据校验执行失败: {e}")
+        errors.append(f"数据校验: {e}")
+
     ok = not errors
     write_status(
         build_status(
@@ -107,4 +122,5 @@ def main(publish=True):
 
 if __name__ == "__main__":
     _no_publish = "--no-publish" in sys.argv[1:]
-    sys.exit(main(publish=not _no_publish))
+    _cross = "--cross-check" in sys.argv[1:]
+    sys.exit(main(publish=not _no_publish, cross_check=_cross))

@@ -69,7 +69,7 @@ LOTTERY_CONFIG = {
         "separate_pool": False,
         "red_col_prefix": "红球",
         "blue_col_name": "蓝球",
-        "red_count": 6,
+        "red_count": 7,
         "blue_count": 1,
         "red_range": (1, 30),
         "blue_range": (1, 30),

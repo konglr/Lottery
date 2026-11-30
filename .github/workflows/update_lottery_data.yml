@@ -48,6 +48,17 @@ jobs:
         run: |
           python -u request_data_update_ci.py
 
+      - name: 数据校验
+        # 独立再跑一次校验：即使更新步骤异常退出，也能给出明确的校验结论。
+        # 校验结果写入 update_status.json，页面据此显示绿点/红点。
+        # --mark-failed 让校验失败时把状态标记为失败（更新步骤已自行处理成败）。
+        continue-on-error: true
+        env:
+          TZ: Asia/Shanghai
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -u funcs/validate_data.py --mark-failed
+
       - name: 提交并推送到 main
         if: always()
         env:
