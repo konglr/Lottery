@@ -33,11 +33,27 @@
 
 - **Pipeline**: `request_data_update_ci.py` → `funcs/lottery_sources.fetch_lottery()`
   → `funcs/merge_lottery_data.merge_lottery()` → `process_all_files()`
-  → write `data/update_status.json` → workflow `git add`/`commit`/`push` 到 main。
+  → `funcs/validate_data.validate_all()` → write `data/update_status.json`
+  → workflow `git add`/`commit`/`push` 到 main。
   推送是必需的：Streamlit Cloud 从 GitHub 部署，不推送则云端仍是旧数据。
 
+- **两个数据源的分工**（数据只存在 `data/*_lottery_data.csv` 这 8 个 CSV 里）：
+  - **17500** 是唯一的写入源，负责号码、日期、销售额、奖池、奖级
+  - **中彩网(zhcw)** 只在**本机**用于交叉校验与提供「追加投注」奖级
+    （CI runner 访问不到它）。17500 不提供该数据，合并时按 `awardEtc`
+    把旧数据里的追加奖移植到新数据里，不能直接用 remark 匹配——
+    大乐透的一等奖/二等奖 remark 都是「基本」。
+
+- **数据校验**: `funcs/validate_data.py`
+  - 内部一致性：期号重复、号码范围、和值/跨度/奇数与号码自洽、日期合理性
+  - 跨源交叉：`--cross-check` 用中彩网接口比对最近几期（CI 中自动跳过）
+  - 结果写入 `update_status.json` 的 `validation_ok` / `validation_errors`，
+    页面侧边栏据此显示 🟢/🔴
+  - `python funcs/validate_data.py --mark-failed` 校验失败时把状态标记为失败
+
 - **Local run**: `python request_data_update.py`（同源同逻辑，结束后自动 commit+push）；
-  `--no-publish` 可只更新不推送。CI 入口复用 `request_data_update.main(publish=False)`。
+  `--no-publish` 只更新不推送；`--cross-check` 启用中彩网交叉校验。
+  CI 入口复用 `request_data_update.main(publish=False)`。
 
 - **Status file**: `data/update_status.json` (writer: `funcs/update_status.py`)
   - Fields: `last_run_at`, `last_success_at`, `last_run_ok`, `last_error`, `lotteries`
@@ -45,11 +61,19 @@
     （状态圆点 + 时间戳；悬停显示各彩种最新期号）
 
 - **Constraints when touching this pipeline**:
-  - `merge_lottery()` 只覆盖「本地最新期号及以后」的行，并保留全部历史与派生列；
-    不要改成整表覆盖（会丢掉 `winnerDetails` 派生出来的奇偶/和值/连号等列）。
+  - `merge_lottery()` 用 `how='outer'` 连接：新期号必须能进来，
+    改成 `left` 会静默丢掉新开奖（曾导致本地永远落后一期）。
+  - 期号格式必须按 `FieldSpec.issue_style` 归一化：17500 的体彩数据是 7 位
+    `YYYYNNN`（2026137），CSV 里存 5 位 `YYNNN`（26137）；不转换会让同一期
+    被当成两期，排列三曾膨胀到 15587 行。
+  - 合并时**只覆盖「本地最新期号及以后」**的行；历史行仅在本地为空时回填
+    （如七乐彩「红球7」由 17500 补齐 2904 期）。
+  - 奖池金额要保留高精度：17500 只给整数，本地有 `.61` 这类小数时保留本地值。
   - `funcs/lottery_sources.py` 解析出的 `winnerDetails` 字符串格式必须与
     中彩网接口一致，`request_process_all_data.parse_awards()` 依赖它还原奖级列。
   - 只有 `data/*_lottery_data.csv` 与 `data/update_status.json` 会被自动提交。
     绝不要用 `git add -A`（会带入 `.DS_Store`、编辑器配置）。
   - `load_full_data()` 以 CSV mtime 作为缓存键；改动时保留该参数，
     否则每日更新后页面仍会显示旧数据。
+  - 历史追加奖一旦被覆盖，用 `python funcs/restore_additional_bets.py <ref>`
+    从旧提交恢复（默认 ref 为切换到 17500 之前的提交）。
