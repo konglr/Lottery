@@ -77,3 +77,24 @@
     否则每日更新后页面仍会显示旧数据。
   - 历史追加奖一旦被覆盖，用 `python funcs/restore_additional_bets.py <ref>`
     从旧提交恢复（默认 ref 为切换到 17500 之前的提交）。
+
+## 本地与云端并行更新（推送冲突处理）
+
+- **问题**: 本地脚本与 GitHub Actions 都会向同一批 CSV 追加最新期号，
+  各自 commit 后分支分叉，直接 `git push` 必然被拒（non-fast-forward）；
+  且两边都在文件顶部插入新行，普通 `git merge` 也会产生内容冲突。
+- **方案**: `funcs/git_publish.py` 在 push 前先 `git fetch` 并与远端合并，
+  冲突的数据文件用 `funcs/csv_union.py` **按期号取并集**解决
+  （两边新增的期号都保留，共享期号保留本地版本）。
+- **约束 when touching this pipeline**:
+  - `funcs/csv_union.py` 按 **CSV 文本**处理单元格，不做数值解析——
+    绝不能改用 pandas 读写数据文件，否则会把 `2` 写成 `2.0`，
+    造成整文件重写、大幅增加冲突概率（历史上七乐彩/超级大乐透
+    曾因此每次更新都产生 3000+ 行 diff）。
+  - `data/update_status.json` 不是历史表而是「最近一次运行」的快照，
+    合并时取 `last_run_at` 较新的一份，不要按期号并集。
+  - 冲突文件列表必须用 `-c core.quotepath=false` 取，
+    否则 git 返回带引号的八进制转义路径，中文文件名匹配不到。
+  - 合并冲突时「本地侧」内容要从 `HEAD:<path>` 读，
+    不能读工作区文件（工作区里是带冲突标记的内容）。
+
